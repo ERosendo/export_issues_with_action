@@ -1,0 +1,38 @@
+name: Dump GitHub Issues
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dump-issues:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run issue dump script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Auth for API
+          TARGET_REPO: ${{ github.repository }}     # change if needed
+        run: python dump_issues.py
+
+      - name: Zip issue JSON files
+        run: |
+          cd issues_json
+          zip -r ../issues_dump.zip .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: issues_dump
+          path: issues_dump.zip
+          retention-days: 14
